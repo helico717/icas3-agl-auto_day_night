@@ -1,46 +1,48 @@
+> **한국어 번역본** (원본 문서: [README.zh.md](README.zh.md))
+
 # ICAS3 AGL Auto Day Night
 
-[简体中文](#简体中文) | [English](#english)
+[한국어](#한국어) | [영문 원문 번역](#영문-원문-번역)
 
-中国版 ICAS3 S2995 / HMI HCN1.1.134 原厂日夜主题 AUTO 菜单恢复与状态修复。基于 [ICAS3 AGL Root](https://github.com/vw-id-headunit-lab/icas3-agl-root) 提供的 AGL root 方法进一步开发。
+중국판 ICAS3 S2995 / HMI HCN1.1.134 순정 주간/야간 테마 AUTO 메뉴 복원 및 상태 수정 프로젝트입니다. [ICAS3 AGL Root](https://github.com/vw-id-headunit-lab/icas3-agl-root)가 제공하는 AGL root 방식을 기반으로 추가 개발되었습니다.
 
-## 简体中文
+## 한국어
 
-**2026-11-23：用户在手动完整重启后确认本轮实车验证通过。** 当前版本恢复 AUTO 入口、保持 AUTO 选中状态、一次显示日间／夜间／自动三行，并修复 AUTO 与当前实际主题相同时无法切换到手动模式的问题。
+**2026-11-23: 사용자가 수동 전체 재부팅 후 이번 라운드 실차 검증 통과를 확인했습니다.** 현재 버전은 AUTO 진입점을 복원하고, AUTO 선택 상태를 유지하며, 주간/야간/자동 세 줄을 한 번에 표시하고, AUTO의 실제 테마가 현재 테마와 같을 때 수동 모드로 전환되지 않던 문제를 수정했습니다.
 
-> **部署前必须先停止 HMI，并确认没有 JVM 或其它进程占用目标 JAR，才能替换文件。部署完成后由用户手动完整重启车机。回退也遵循同一流程。禁止在线覆盖运行中的 JAR。**
+> **배포 전에 반드시 HMI를 중지하고 JVM이나 다른 프로세스가 대상 JAR를 점유하고 있지 않음을 확인한 뒤에야 파일을 교체해야 합니다. 배포가 끝나면 사용자가 수동으로 헤드유닛을 전체 재부팅합니다. 롤백도 동일한 절차를 따릅니다. 실행 중인 JAR를 온라인 상태로 덮어쓰는 것은 금지합니다.**
 >
-> **HMI 改动不要未经验证就直接挂开机自启。原车服务带 watchdog 和 `FailureAction=reboot-immediate`：启动持续失败或 watchdog 超时可能触发整机重启；若重启后仍加载同一故障版本，可能形成循环重启。应先准备独立 SSH／控制台恢复入口及回退文件，再进行受控验证。** 本项目不新增自启服务，也不关闭或改写原厂 watchdog／失败处理策略。
+> **HMI 변경 사항은 검증 없이 바로 부팅 자동 실행에 연결하지 마세요. 순정 서비스에는 watchdog과 `FailureAction=reboot-immediate`가 적용되어 있어 시작이 계속 실패하거나 watchdog 타임아웃이 발생하면 기기 전체가 재부팅될 수 있으며, 재부팅 후에도 계속 같은 고장 버전을 불러오면 무한 재부팅 루프에 빠질 수 있습니다. 독립적인 SSH/콘솔 복구 진입점과 롤백 파일을 먼저 준비한 뒤 통제된 검증을 진행하세요.** 본 프로젝트는 새로운 자동 시작 서비스를 추가하지 않으며, 순정 watchdog이나 실패 처리 정책을 끄거나 개조하지도 않습니다.
 
-### 功能与工作方式
+### 기능 및 동작 방식
 
-- 控制中心显示“日间、夜间、自动”三项，无需滚动查找 AUTO。
-- 选择 AUTO 后，菜单显示保存的 AUTO 选择；实际主题仍随原车大灯状态变化。
-- 大灯置于 AUTO 时，由原车灯光系统根据环境控制大灯。本项目不自行检测天气、隧道或照度。
-- 保留手动日间／夜间选择；即使 AUTO 的实际主题与所点手动模式相同，也能退出 AUTO。
-- 无固定时间、日出日落、定位、联网或常驻 Go 控制器。
+- 제어 센터에 "주간, 야간, 자동" 세 항목을 스크롤 없이 바로 표시합니다.
+- AUTO를 선택하면 메뉴에 저장된 AUTO 선택 상태가 표시되며, 실제 테마는 여전히 순정 전조등 상태에 따라 바뀝니다.
+- 전조등을 AUTO에 두면 주변 밝기에 따른 전조등 제어는 순정 조명 시스템이 담당합니다. 본 프로젝트는 날씨, 터널, 조도를 자체 감지하지 않습니다.
+- 수동 주간/야간 선택을 유지하며, AUTO의 실제 테마가 클릭한 수동 모드와 같더라도 AUTO에서 빠져나올 수 있습니다.
+- 고정 시간, 일출/일몰, 위치, 인터넷 연결 또는 상주 Go 컨트롤러가 없습니다.
 
-**装车只替换 `/vw/hmi/Resources/skin1/viewhandler.jar`。** 不修改 HMI 主 JAR、`runHMI.sh`、`bundles.properties`、启动类路径或原厂预加载缓存；不向 `/vw/hmi/lib` 添加桥接 JAR。
+**차량 장착 시에는 `/vw/hmi/Resources/skin1/viewhandler.jar`만 교체합니다.** HMI 메인 JAR, `runHMI.sh`, `bundles.properties`, 부팅 클래스패스 또는 순정 프리로드 캐시는 수정하지 않으며 `/vw/hmi/lib`에 브리지 JAR도 추가하지 않습니다.
 
-Go 负责本地构建及一次性离线文件更新；菜单内运行的是最小 Java 适配器。异步读取原厂保存模式并在 UI 线程刷新，绘制函数不等待同步持久化读取。只在明确点击且读回模式与所选值不一致时，最多补发一次原厂切换请求，避免原厂按“实际主题”去重而跳过手动选择。普通显示读取不会切换模式。实现细节见 [实现与验证](docs/IMPLEMENTATION.md)。
+Go는 로컬 빌드 및 일회성 오프라인 파일 업데이트를 담당하며, 메뉴 내부에서 실행되는 것은 최소한의 Java 어댑터입니다. 순정 저장 모드를 비동기로 읽어 UI 스레드에서 갱신하며 그리기 함수가 동기 영속화 읽기를 기다리지 않습니다. 명확히 클릭했고 다시 읽은 모드가 선택한 값과 다를 때만 순정 전환 요청을 최대 1회 보완 전송하여 순정이 "실제 테마" 기준으로 중복 제거해 수동 선택을 건너뛰는 현상을 방지합니다. 일반 화면 표시 읽기는 모드를 전환하지 않습니다. 구현 세부 사항은 [구현 및 검증](docs/IMPLEMENTATION.md)을 참고하세요.
 
-### 验证状态与范围
+### 검증 상태 및 범위
 
-| 项目 | 记录 |
+| 항목 | 기록 |
 |---|---|
-| AUTO 入口及大灯变化驱动主题 | 2026-11-22 用户实车确认 |
-| 三行菜单、AUTO 选中状态 | 本地虚拟 HMI 验证及实车反馈通过 |
-| 本轮切换修复 | 2026-11-23 停止 HMI 后部署，用户手动完整重启后确认实车验证无问题 |
-| 当前实车候选 SHA-256 | `283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460` |
-| AUTO 跨另一次完整重启的持续保持 | 尚未单独确认 |
-| 长时间运行、极端快速点击、天气／隧道、导航／CarPlay／仪表联动 | 未逐项完成验证 |
-| 其它车型、地区、软件版本 | 未验证；不能直接套用 |
+| AUTO 진입점 및 전조등 변화 연동 테마 | 2026-11-22 사용자 실차 확인 |
+| 3행 메뉴, AUTO 선택 상태 | 로컬 가상 HMI 검증 및 실차 피드백 통과 |
+| 이번 라운드 전환 수정 | 2026-11-23 HMI 중지 후 배포, 사용자 수동 전체 재부팅 후 실차 검증 이상 없음 확인 |
+| 현재 실차 후보 SHA-256 | `283ed23a372531d1d2274d459e14b096474dbb717f4a618791bb38148c396460` |
+| 또 다른 전체 재부팅 이후에도 AUTO 지속 유지 여부 | 아직 단독 확인되지 않음 |
+| 장시간 구동, 극단적 연속 클릭, 날씨/터널, 내비/CarPlay/계기판 연동 | 항목별 개별 검증 미완료 |
+| 기타 차종, 지역, 소프트웨어 버전 | 미검증; 직접 적용 불가 |
 
-这里的“通过”为用户本轮实车反馈，不代表所有功能或长期稳定性均已覆盖。已核对输入摘要见 [firmware.json](firmware.json)。
+여기서의 "통과"는 사용자의 이번 라운드 실차 피드백을 의미하며 모든 기능이나 장기 안정성이 보장됨을 뜻하지 않습니다. 대조 확인된 입력 해시는 [firmware.json](firmware.json)을 참고하세요.
 
-### 从源码构建
+### 소스에서 빌드하기
 
-需要 Go 1.23 或更新版本、JDK 17，以及自行提供的对应固件原始 `viewhandler.jar` 与 `MIBHMI-STD-HCN1.1.134-bin.jar`。主 JAR 仅供编译接口使用，**不替换它**。
+Go 1.23 이상, JDK 17, 그리고 사용자가 직접 준비한 해당 펌웨어 원본 `viewhandler.jar`와 `MIBHMI-STD-HCN1.1.134-bin.jar`가 필요합니다. 메인 JAR는 인터페이스 컴파일용으로만 사용되며 **교체하지 않습니다**.
 
 ```sh
 cd menu
@@ -52,52 +54,52 @@ go run ./cmd/daynightlab \
   --output /path/to/new-candidate-directory
 ```
 
-输出目录必须不存在。生成 `viewhandler.candidate.jar` 和 `build.json`；工具核对原件／class 摘要、拒绝未知固件，检查 ZIP 内容和修改范围，不连接车机、不安装、不改输入。候选修改 10 个已有视图 class，加入 4 个自编辅助 class。不同构建工具链可能产生不同压缩包或编译结果，不能仅凭源码相同就宣称文件与实车版本一致。
+출력 디렉터리는 존재하지 않아야 합니다. `viewhandler.candidate.jar`와 `build.json`을 생성하며, 도구는 원본/class 해시를 검증해 알 수 없는 펌웨어를 거부하고 ZIP 내용과 수정 범위를 검사하며 헤드유닛에 연결하거나 설치하거나 입력을 수정하지 않습니다. 후보는 기존 뷰 class 10개를 수정하고 자체 작성 보조 class 4개를 추가합니다. 빌드 툴체인에 따라 압축 패키지나 컴파일 결과가 달라질 수 있으므로 소스 코드가 같다는 이유만으로 실차 버전과 바이트 단위로 동일하다고 주장할 수 없습니다.
 
-### 部署与一键回退
+### 배포 및 원클릭 롤백
 
-**请完整阅读 [部署、手动重启与回退步骤](docs/DEPLOYMENT.md)，不要只复制替换命令。**
+**반드시 [배포, 수동 재부팅 및 롤백 절차](docs/DEPLOYMENT.md) 전문을 읽으시고 교체 명령만 복사해 실행하지 마세요.**
 
-固定顺序：
+고정 순서:
 
-1. 车辆停稳、挂 P 挡，核对版本，准备独立恢复入口。
-2. 暂存候选并备份当前正常 JAR，验证双方摘要。
-3. 对 `vw-hmi.service` 设置临时 runtime mask，再停止 HMI。
-4. 确认 `inactive/dead`、无 JVM、无文件描述符或内存映射占用目标。
-5. 离线写入并校验 SHA-256、inode、属主、权限和 `hmi::sub` 标签。
-6. **保持 HMI 停止，由用户手动完整重启车机，再验证。** 不以单独重启 HMI 服务替代。
+1. 차량 정차, P단 체결, 버전 확인 및 독립 복구 진입점 준비.
+2. 후보 파일 스테이징 및 현재 정상 JAR 백업, 양쪽 해시 검증.
+3. `vw-hmi.service`에 임시 runtime mask 설정 후 HMI 중지.
+4. `inactive/dead` 상태, JVM 부재, 대상 파일을 점유한 파일 디스크립터나 메모리 매핑 부재 확인.
+5. 오프라인 쓰기 및 SHA-256, inode, 소유자, 권한, `hmi::sub` 레이블 검증.
+6. **HMI를 중지한 상태로 유지하고 사용자가 직접 헤드유닛을 수동 전체 재부팅한 뒤 검증합니다.** HMI 서비스 단독 재시작으로 대체하지 마세요.
 
-`safe-update/main.go` 是本轮实车使用的离线门禁工具源码。**其 `prepare` 仅接受本轮安装前版本摘要 `9113535…42c85`，不接受任意原厂或第三方版本，也不是所有 S2995 的通用安装器。** 不要改写摘要或跳过门禁强行安装。
+`safe-update/main.go`는 이번 라운드 실차에서 사용한 오프라인 게이트 도구 소스입니다. **`prepare`는 이번 설치 직전 정상 버전 해시 `9113535…42c85`만 허용하며, 임의의 순정이나 서드파티 버전을 허용하지 않고 모든 S2995용 범용 설치 도구도 아닙니다.** 해시를 변조하거나 게이트를 건너뛰어 강제 설치하지 마세요.
 
-本轮已部署车辆保留的一键回退命令：
+이번에 배포된 차량에 남아 있는 원클릭 롤백 명령:
 
 ```sh
 ssh root@10.173.189.1 'sh /data/vw-daynight-menu-20261123-clickfix/restore.sh'
 ```
 
-**仅适用于已执行本轮部署且该备份目录存在的车辆。** 它先停止 HMI，再恢复本车部署前正常版本；执行成功后仍需手动完整重启。其他车辆应按部署文档在自己的备份目录生成对应脚本，不可直接套用这个路径。
+**이번 라운드 배포를 이미 실행했고 해당 백업 디렉터리가 존재하는 차량에만 적용됩니다.** 먼저 HMI를 중지한 뒤 해당 차량의 배포 전 정상 버전을 복원하며, 실행 성공 후에도 수동 전체 재부팅이 필요합니다. 다른 차량에서는 배포 문서에 따라 각자의 백업 디렉터리에 대응 스크립트를 생성해야 하며 이 경로를 그대로 대입해서는 안 됩니다.
 
-### 源码目录与历史方案
+### 소스 디렉터리 및 과거 방식
 
-| 目录 | 用途 |
+| 디렉터리 | 용도 |
 |---|---|
-| `menu/` | 当前完整菜单补丁的 Go 构建器及 Java 源码 |
-| `safe-update/` | 实车使用的一次性 Linux ARM64 离线更新门禁工具 |
-| `docs/` | 部署、恢复、实现及验证边界 |
-| `native-auto-menu/` | 历史仅恢复 AUTO 可见性的 Python 工具，不包含当前状态／切换／三行修复 |
+| `menu/` | 현재 전체 메뉴 패치용 Go 빌더 및 Java 소스 |
+| `safe-update/` | 실차에서 사용한 일회성 Linux ARM64 오프라인 업데이트 게이트 도구 |
+| `docs/` | 배포, 복구, 구현 및 검증 경계 |
+| `native-auto-menu/` | 과거 AUTO 가시성만 복원하던 Python 도구(현재 상태/전환/3행 수정 미포함) |
 
-历史桥接方案已撤回：在 `/vw/hmi/lib/` 添加 JAR 会改变 boot classpath，与原厂共享归档不匹配；已复现 `shared class paths mismatch` 导致 JVM 初始化失败。不要沿用旧方案。在线覆盖已打开的 JAR 也已复现读取异常，不能再使用这种安装或恢复方式。
+과거 브리지 방식은 철회되었습니다: `/vw/hmi/lib/`에 JAR를 추가하면 부트 클래스패스가 변경되어 순정 공유 아카이브와 불일치하며, `shared class paths mismatch`로 JVM 초기화가 실패하는 현상이 재현되었습니다. 구 방식을 따라 쓰지 마세요. 이미 열린 JAR를 온라인으로 덮어쓰는 방식도 읽기 예외가 재현되었으므로 더 이상 이 설치/복구 방식을 사용할 수 없습니다.
 
-### 许可证
+### 라이선스
 
-自编源码采用 MIT。厂商固件、原厂或修改后的 JAR、提取的接口类、共享缓存、车辆数据及凭据不随仓库分发。生成文件留在本地。本项目与大众及供应商无隶属或背书关系。
+자체 작성 소스 코드는 MIT 라이선스를 따릅니다. 제조사 펌웨어, 순정 또는 수정된 JAR, 추출된 인터페이스 클래스, 공유 캐시, 차량 데이터 및 자격 증명은 저장소와 함께 배포되지 않습니다. 생성된 파일은 로컬에만 남습니다. 본 프로젝트는 폭스바겐 및 공급업체와 어떠한 제휴나 보증 관계도 없습니다.
 
-## English
+## 영문 원문 번역
 
-Restores native headlight-linked AUTO on the inspected Chinese ICAS3 S2995 / HCN1.1.134 build, using the AGL root method provided by [ICAS3 AGL Root](https://github.com/vw-id-headunit-lab/icas3-agl-root). The current adapter preserves the saved AUTO selection, shows all three rows, and handles manual selection when AUTO already produces the same effective theme. The user reported successful vehicle validation after a manual full headunit reboot on 2026-11-23; this is not an exhaustive or long-term reliability claim.
+[ICAS3 AGL Root](https://github.com/vw-id-headunit-lab/icas3-agl-root)가 제공하는 AGL root 방식을 사용해, 점검된 중국판 ICAS3 S2995 / HCN1.1.134 빌드에서 순정 전조등 연동 AUTO 기능을 복원합니다. 현재 어댑터는 저장된 AUTO 선택을 유지하고, 세 줄을 모두 표시하며, AUTO가 이미 동일한 유효 테마를 생성하고 있을 때도 수동 선택을 처리합니다. 사용자는 2026-11-23 수동 전체 헤드유닛 재부팅 후 실차 검증이 성공했음을 보고했으나, 이는 포괄적이거나 장기적인 신뢰성 보장이 아닙니다.
 
-Only `viewhandler.jar` is replaced. The main JAR, startup scripts, bundles, boot classpath and shared archives remain unchanged. Go builds the patch offline and provides a one-shot deployment gate; there is no Go background controller or solar/time policy.
+`viewhandler.jar`만 교체됩니다. 메인 JAR, 시작 스크립트, 번들, 부트 클래스패스 및 공유 아카이브는 변경되지 않습니다. Go는 패치를 오프라인으로 빌드하고 일회성 배포 게이트를 제공하며, Go 백그라운드 컨트롤러나 일출/일몰/시간 정책은 없습니다.
 
-**Stop and runtime-mask HMI, confirm there are no JVM/JAR readers, then apply or restore. Never overwrite a live JAR. After either operation, leave HMI stopped and manually reboot the complete headunit.** Unverified HMI modifications must not be attached directly to startup: the factory watchdog and `FailureAction=reboot-immediate` can cause a reboot loop if the same failing build is loaded at every boot. Preserve an independent recovery channel and same-vehicle backups.
+**HMI를 중지하고 runtime-mask 처리한 뒤 JVM/JAR 리더가 없는지 확인하고 적용 또는 복원하세요. 실행 중인 JAR를 절대 덮어쓰지 마세요. 어느 작업이든 완료 후 HMI를 중지 상태로 두고 헤드유닛 전체를 수동으로 재부팅하세요.** 검증되지 않은 HMI 수정 사항을 시작 시점에 직접 연결해서는 안 됩니다. 순정 watchdog과 `FailureAction=reboot-immediate`로 인해 매 부팅마다 같은 실패 빌드가 로드되면 재부팅 루프가 발생할 수 있습니다. 독립적인 복구 채널과 동일 차량 백업을 반드시 유지하세요.
 
-See [deployment and rollback](docs/DEPLOYMENT.md) and [implementation](docs/IMPLEMENTATION.md). The published update tool is pinned to the tested previous version, not a universal installer. No vendor binaries are distributed. MIT covers authored code only.
+[배포 및 롤백](docs/DEPLOYMENT.md)과 [구현](docs/IMPLEMENTATION.md)을 참고하세요. 공개된 업데이트 도구는 테스트된 이전 버전에 고정되어 있으며 범용 설치 프로그램이 아닙니다. 공급업체 바이너리는 배포되지 않습니다. MIT 라이선스는 직접 작성된 코드에만 적용됩니다.
